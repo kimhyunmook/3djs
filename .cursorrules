@@ -1,0 +1,6 @@
+# 커밋 메시지 규칙 (Git Commit Message)
+- 형식: <타입>: <내용> (예: feat: 사용자 로그인 API 구현)
+- 타입: feat, fix, docs, style, refactor, test, chore 등 Conventional Commits 준수.
+- 언어: 반드시 한국어로 생성할 것.
+
+** 작성된 함수, 변수 에 간단한 설명을 주석으로 표현하세요**
