@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, RepeatWrapping } from "three";
+import { ROOM_HALF_SIZE } from "@/lib/three/environment-config";
 import type { FloorMaterialConfig } from "./types";
+
+/** roomSize=ROOM_HALF_SIZE*4 일 때의 기준 텍스처 반복 횟수 */
+const BASE_TEXTURE_REPEAT = 3;
+/** 바닥 메시 기준 크기 (Floor.tsx의 roomSize 계산과 동일) */
+const BASE_ROOM_SIZE = ROOM_HALF_SIZE * 4;
 
 /** seed 기반으로 0~1 난수를 반환하는 결정적 노이즈 함수 */
 function seededNoise(seed: number) {
@@ -10,8 +16,17 @@ function seededNoise(seed: number) {
   return x - Math.floor(x);
 }
 
+/** roomSize에 맞춰 텍스처 반복 횟수를 계산해 판자 크기를 일정하게 유지합니다. */
+function getTextureRepeat(roomSize: number) {
+  return BASE_TEXTURE_REPEAT * (roomSize / BASE_ROOM_SIZE);
+}
+
 /** 나무 판자 바닥에 필요한 머티리얼 속성을 생성합니다. */
-export function useWoodPlankMaterial(): FloorMaterialConfig {
+export function useWoodPlankMaterial(roomSize: number): FloorMaterialConfig {
+  const textureRepeat = useMemo(
+    () => getTextureRepeat(roomSize),
+    [roomSize],
+  );
   // 나무 판자 색상/결/이음새를 그린 베이스 텍스처입니다.
   const woodColorMap = useMemo(() => {
     const size = 1024;
@@ -47,8 +62,6 @@ export function useWoodPlankMaterial(): FloorMaterialConfig {
     const texture = new CanvasTexture(canvas);
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
-    texture.repeat.set(3, 3);
-    texture.needsUpdate = true;
     return texture;
   }, []);
 
@@ -78,10 +91,17 @@ export function useWoodPlankMaterial(): FloorMaterialConfig {
     const texture = new CanvasTexture(canvas);
     texture.wrapS = RepeatWrapping;
     texture.wrapT = RepeatWrapping;
-    texture.repeat.set(3, 3);
-    texture.needsUpdate = true;
     return texture;
   }, []);
+
+  // roomSize가 바뀌면 텍스처 반복만 조절해 판자 문양이 늘어나지 않게 합니다.
+  useEffect(() => {
+    for (const texture of [woodColorMap, woodRoughnessMap]) {
+      if (!texture) continue;
+      texture.repeat.set(textureRepeat, textureRepeat);
+      texture.needsUpdate = true;
+    }
+  }, [woodColorMap, woodRoughnessMap, textureRepeat]);
 
   // 컴포넌트 언마운트 시 생성한 텍스처를 해제합니다.
   useEffect(() => {

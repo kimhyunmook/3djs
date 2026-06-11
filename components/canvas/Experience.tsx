@@ -2,7 +2,7 @@
 
 import { Environment, OrbitControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MOUSE, Vector3 } from "three";
 import type { Group } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
@@ -13,15 +13,18 @@ import { ClickGround, ClickMarker } from "./ClickGround";
 
 export function Experience() {
   const [target, setTarget] = useState<[number, number, number] | null>(null);
-  const [isFollowCharacter, setIsFollowCharacter] = useState(false);
+  // 기본값: 캐릭터 팔로우 모드 ON
+  const [isFollowCharacter, setIsFollowCharacter] = useState(true);
   // 캐릭터 루트 그룹 참조
   const characterRef = useRef<Group | null>(null);
   // OrbitControls 인스턴스 참조
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  // 팔로우 모드에서 유지할 카메라 상대 오프셋
-  const cameraOffsetRef = useRef(new Vector3(0, 0, 0));
   // 타겟 높이를 고정해 시점이 바닥을 보지 않게 보정
   const followTargetOffsetRef = useRef(new Vector3(0, 0.55, 0));
+
+  const handleCharacterGroupRef = useCallback((node: Group | null) => {
+    characterRef.current = node;
+  }, []);
 
   useEffect(() => {
     // Space 키로 캐릭터 팔로우 모드를 토글
@@ -35,8 +38,9 @@ export function Experience() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  useFrame(({ camera }) => {
-    if (!isFollowCharacter || !characterRef.current || !controlsRef.current) return;
+  useFrame(() => {
+    if (!isFollowCharacter || !characterRef.current || !controlsRef.current)
+      return;
 
     const characterPosition = characterRef.current.position;
     const followTarget = new Vector3(
@@ -45,23 +49,10 @@ export function Experience() {
       characterPosition.z,
     ).add(followTargetOffsetRef.current);
 
-    // 팔로우 모드 시작 시 현재 카메라-캐릭터 거리/각도를 보존
-    if (cameraOffsetRef.current.lengthSq() === 0) {
-      cameraOffsetRef.current.copy(camera.position).sub(followTarget);
-    }
-
-    const desiredCameraPosition = new Vector3().copy(followTarget).add(cameraOffsetRef.current);
-    camera.position.lerp(desiredCameraPosition, 0.12);
+    // 타겟만 따라가고 카메라 거리/각도는 OrbitControls가 유지 (휠 줌 가능)
     controlsRef.current.target.lerp(followTarget, 0.2);
     controlsRef.current.update();
   });
-
-  useEffect(() => {
-    if (!isFollowCharacter) {
-      // 팔로우 종료 후 다음 진입에서 오프셋을 다시 계산하도록 초기화
-      cameraOffsetRef.current.set(0, 0, 0);
-    }
-  }, [isFollowCharacter]);
 
   return (
     <>
@@ -98,17 +89,9 @@ export function Experience() {
         <Character
           target={target}
           onTargetReached={() => setTarget(null)}
-          groupRefExternal={characterRef}
+          onGroupRef={handleCharacterGroupRef}
         />
       </Background>
-
-      {/* <ContactShadows
-        position={[0, GROUND_Y, 0]}
-        opacity={0.45}
-        scale={8}
-        blur={2.5}
-        far={3}
-      /> */}
 
       <OrbitControls
         ref={controlsRef}
@@ -119,16 +102,16 @@ export function Experience() {
         // 카메라 최소 거리 (너무 가까이 접근 방지)
         minDistance={2.2}
         // 카메라 최대 거리 (더 넓은 화면을 볼 수 있게 확대)
-        maxDistance={12}
+        maxDistance={16}
         // 위에서 내려다보는 최소 각도 제한
         minPolarAngle={Math.PI / 5}
         // 아래에서 올려다보는 최대 각도 제한
         maxPolarAngle={Math.PI / 2.1}
         // 카메라가 회전할 기준 타겟
         target={[0, 0.55, 0]}
+        // 우클릭 드래그 회전 속도 (기본값 1.0)
+        rotateSpeed={0.4}
         mouseButtons={{
-          // 좌클릭 드래그: 카메라 회전
-          LEFT: MOUSE.ROTATE,
           // 휠 클릭 드래그: 줌(돌리)
           MIDDLE: MOUSE.DOLLY,
           // 우클릭 드래그: 카메라 회전

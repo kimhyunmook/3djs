@@ -1,6 +1,7 @@
 "use client";
 
 import { GROUND_Y } from "@/lib/three/config";
+import { isPointInsideWall } from "@/lib/three/wall-collision";
 import type { ThreeEvent } from "@react-three/fiber";
 
 type ClickGroundProps = {
@@ -10,6 +11,8 @@ type ClickGroundProps = {
 export function ClickGround({ onClickGround }: ClickGroundProps) {
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
+    // 벽 위 클릭은 무시 (이동 구역 제한이 아닌 벽 충돌만 적용)
+    if (isPointInsideWall(event.point.x, event.point.z)) return;
     onClickGround([event.point.x, GROUND_Y, event.point.z]);
   };
 

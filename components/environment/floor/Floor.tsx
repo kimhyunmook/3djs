@@ -16,7 +16,7 @@ type FloorProps = {
 /** 클릭 이동용 바닥과 동일한 높이의 보이는 바닥 메시 및 격자 시트 */
 export function Floor({ kind = "basic" }: FloorProps) {
   const roomSize = ROOM_HALF_SIZE * 4;
-  const woodPlankMaterial = useWoodPlankMaterial();
+  const woodPlankMaterial = useWoodPlankMaterial(roomSize);
   // basic은 Floor 루트에서 관리하는 기본 머티리얼입니다.
   const baseMaterial: FloorMaterialConfig = {
     color: ROOM_SURFACE_COLOR || "#eeeeee",
@@ -29,11 +29,7 @@ export function Floor({ kind = "basic" }: FloorProps) {
   return (
     <group>
       {/* 1. 기본 바닥 판 (그림자를 받고 기본 색상을 채워줌) */}
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, GROUND_Y, 0]}
-        receiveShadow
-      >
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]}>
         <planeGeometry args={[roomSize, roomSize]} />
         <meshStandardMaterial
           color={kindMaterial?.color ?? baseMaterial.color}

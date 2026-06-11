@@ -3,8 +3,10 @@
 import { DEFAULT_CHARACTER_POSITION } from "@/lib/three/config";
 import { CAT_SCALE } from "@/lib/three/cat-config";
 import useCharacter from "@/hooks/useCharacter";
+import { useCharacterSpeech } from "@/components/CharacterSpeechProvider";
 import { CharacterProps } from "./types/type";
 import { ProceduralCat } from "../charaters/cat/ProceduralCat";
+import { SpeechBubble } from "./SpeechBubble";
 import { useCallback } from "react";
 import type { Group } from "three";
 
@@ -13,8 +15,9 @@ export function Character({
   scale = CAT_SCALE,
   target,
   onTargetReached,
-  groupRefExternal,
+  onGroupRef,
 }: CharacterProps) {
+  const { speech } = useCharacterSpeech();
   const { groupRef, animRef, whiskerRefs } = useCharacter({
     position,
     target,
@@ -25,14 +28,9 @@ export function Character({
   const handleGroupRef = useCallback(
     (node: Group | null) => {
       groupRef.current = node;
-      if (!groupRefExternal) return;
-      if (typeof groupRefExternal === "function") {
-        groupRefExternal(node);
-        return;
-      }
-      groupRefExternal.current = node;
+      onGroupRef?.(node);
     },
-    [groupRef, groupRefExternal],
+    [groupRef, onGroupRef],
   );
 
   return (
@@ -40,6 +38,7 @@ export function Character({
       <group ref={animRef}>
         <ProceduralCat whiskerRefs={[...whiskerRefs]} />
       </group>
+      {speech && <SpeechBubble text={speech} />}
     </group>
   );
 }

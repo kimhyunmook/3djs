@@ -13,7 +13,7 @@ const SceneCanvas = dynamic(() => import("@/components/canvas/SceneCanvas"), {
 
 export function CharacterViewer() {
   return (
-    <div className="relative h-screen w-full bg-white">
+    <div className="relative h-[90vh] w-full bg-white">
       <SceneCanvas />
     </div>
   );

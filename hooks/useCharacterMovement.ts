@@ -6,6 +6,7 @@ import {
   MOVE_SPEED,
   WALK_ANIMATION,
 } from "@/lib/three/config";
+import { resolveWallMovement } from "@/lib/three/wall-collision";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { Vector3 } from "three";
@@ -76,8 +77,22 @@ export default function useCharacterMovement({
 
     const step = moveSpeed * delta;
     const ratio = Math.min(step / distance, 1);
-    groupObj.position.x += dx * ratio;
-    groupObj.position.z += dz * ratio;
+    const prevX = groupObj.position.x;
+    const prevZ = groupObj.position.z;
+    const nextX = prevX + dx * ratio;
+    const nextZ = prevZ + dz * ratio;
+    const [x, z] = resolveWallMovement(prevX, prevZ, nextX, nextZ);
+
+    // 벽에 막혀 이동하지 못하면 목표를 취소
+    if (x === prevX && z === prevZ) {
+      targetRef.current = null;
+      isMovingRef.current = false;
+      playAnimation(idleAnimation);
+      return;
+    }
+
+    groupObj.position.x = x;
+    groupObj.position.z = z;
     groupObj.rotation.y = Math.atan2(dx, dz);
   });
 }

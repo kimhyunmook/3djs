@@ -1,9 +1,14 @@
 import { CharacterViewer } from "@/components/canvas/CharacterViewer";
+import { CharacterChat } from "@/components/CharacterChat";
+import { CharacterSpeechProvider } from "@/components/CharacterSpeechProvider";
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col border-2 border-red-500">
-      <CharacterViewer />
-    </main>
+    <CharacterSpeechProvider>
+      <main className="flex flex-1 flex-col overflow-hidden border-2 border-red-500">
+        <CharacterViewer />
+        <CharacterChat />
+      </main>
+    </CharacterSpeechProvider>
   );
 }
