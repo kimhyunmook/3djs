@@ -34,7 +34,7 @@ export default function SceneCanvas({
       <Canvas
         shadows
         dpr={CANVAS_DPR}
-        camera={{ position: [0, 1.5, 4.8], fov: 50, near: 0.1, far: 100 }}
+        camera={{ position: [0, 1.5, 4.8], fov: 50, near: 1, far: 100 }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",

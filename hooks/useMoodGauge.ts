@@ -10,7 +10,8 @@ const FEED_MOOD_MIN_GAIN = 10;
 const FEED_MOOD_MAX_GAIN = 20;
 const DEFAULT_SATIETY_DECREASE_INTERVAL_MS = 1000;
 const DEFAULT_MOOD_DECREASE_PER_SATIETY_LOSS = 5;
-const DEFAULT_EMPTY_SATIETY_MOOD_DECREASE_INTERVAL_MS = 10_000;
+const DEFAULT_EMPTY_SATIETY_MOOD_DECREASE_INTERVAL_MS = 1000;
+const DEFAULT_EMPTY_SATIETY_MOOD_DECREASE_AMOUNT = 2;
 
 export default function useMoodGauge({
   initialMood = DEFAULT_MAX,
@@ -22,6 +23,7 @@ export default function useMoodGauge({
   satietyDecreaseIntervalMs = DEFAULT_SATIETY_DECREASE_INTERVAL_MS,
   moodDecreasePerSatietyLoss = DEFAULT_MOOD_DECREASE_PER_SATIETY_LOSS,
   emptySatietyMoodDecreaseIntervalMs = DEFAULT_EMPTY_SATIETY_MOOD_DECREASE_INTERVAL_MS,
+  emptySatietyMoodDecreaseAmount = DEFAULT_EMPTY_SATIETY_MOOD_DECREASE_AMOUNT,
 }: UseMoodGaugeOptions = {}) {
   // 캐릭터 기분 수치 상태 (0~100)
   const [mood, setMood] = useState(() =>
@@ -74,15 +76,23 @@ export default function useMoodGauge({
   ]);
 
   useEffect(() => {
-    // 포만감이 0이면 10초마다 기분 1 감소
+    // 포만감이 0이면 1초마다 기분 2 감소
     if (satiety > minSatiety) return;
 
     const intervalId = setInterval(() => {
-      setMood((prevMood) => Math.max(prevMood - 1, minMood));
+      setMood((prevMood) =>
+        Math.max(prevMood - emptySatietyMoodDecreaseAmount, minMood),
+      );
     }, emptySatietyMoodDecreaseIntervalMs);
 
     return () => clearInterval(intervalId);
-  }, [emptySatietyMoodDecreaseIntervalMs, minMood, minSatiety, satiety]);
+  }, [
+    emptySatietyMoodDecreaseAmount,
+    emptySatietyMoodDecreaseIntervalMs,
+    minMood,
+    minSatiety,
+    satiety,
+  ]);
 
   // 밥주기: 포만감 +100, 기분은 +10~20 랜덤 상승
   const feedMood = useCallback(() => {

@@ -76,7 +76,7 @@ function getBackWallSegmentConfigs(): WallMeshConfig[] {
   ];
 }
 
-/** Walls.tsx 메시와 동일한 벽 배치·크기 정의 */
+/** Background.tsx 벽 메시와 동일한 벽 배치·크기 정의 */
 export function getWallMeshConfigs(): WallMeshConfig[] {
   const sideWallCenterXLeft = getSideWallCenterX("left");
   const sideWallCenterXRight = getSideWallCenterX("right");

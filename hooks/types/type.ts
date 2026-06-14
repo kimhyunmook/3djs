@@ -29,6 +29,8 @@ export type UseMoodGaugeOptions = {
   moodDecreasePerSatietyLoss?: number;
   /** 포만감이 0일 때 기분 감소 주기(ms) */
   emptySatietyMoodDecreaseIntervalMs?: number;
+  /** 포만감이 0일 때 주기당 기분 감소량 */
+  emptySatietyMoodDecreaseAmount?: number;
 };
 
 export type UseCharacterAnimationOptions = {
