@@ -6,12 +6,28 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MOUSE, Vector3 } from "three";
 import type { Group } from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { SHADOW_MAP_SIZE } from "@/lib/three/config";
+import useRealTimeSunlight from "@/hooks/useRealTimeSunlight";
 import { Background } from "@/components/environment/Background";
 import { Character } from "./Character";
 import { ClickGround, ClickMarker } from "./ClickGround";
+import { RealTimeSunlightLights } from "./RealTimeSunlightLights";
 
-export function Experience() {
+type ExperienceProps = {
+  /** 현재 기분 수치 (0~100) */
+  mood: number;
+  /** 랜덤 자동 이동 가능 여부 */
+  canAutoMove: boolean;
+  /** 천장 햇빛 조명 켜짐 여부 */
+  isSunlightOn: boolean;
+  /** 밥주기 성공 시 증가해 먹기 모션을 트리거합니다. */
+  feedActionKey?: number;
+};
+
+/** 햇빛 off 시 실내 기본 밝기 */
+const AMBIENT_OFF_INTENSITY = 0.62;
+
+export function Experience({ mood, canAutoMove, isSunlightOn, feedActionKey = 0 }: ExperienceProps) {
+  const sunlight = useRealTimeSunlight();
   const [target, setTarget] = useState<[number, number, number] | null>(null);
   // 기본값: 캐릭터 팔로우 모드 ON
   const [isFollowCharacter, setIsFollowCharacter] = useState(true);
@@ -56,37 +72,24 @@ export function Experience() {
 
   return (
     <>
-      <ambientLight intensity={0.35} />
-      <directionalLight
-        // 광원의 위치 (x, y, z)
-        position={[4, 6, 4]}
-        // 광원 밝기
-        intensity={1.1}
-        // 그림자 생성 활성화
-        castShadow
-        // 그림자 맵 해상도 (값이 클수록 선명하지만 비용 증가)
-        shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
-        // 그림자 떨림(아크네) 완화용 바이어스
-        shadow-bias={-0.0001}
-        // 그림자 카메라의 원거리 클리핑
-        shadow-camera-far={20}
-        // 그림자 카메라 좌측 범위
-        shadow-camera-left={-4}
-        // 그림자 카메라 우측 범위
-        shadow-camera-right={4}
-        // 그림자 카메라 상단 범위
-        shadow-camera-top={4}
-        // 그림자 카메라 하단 범위
-        shadow-camera-bottom={-4}
+      <ambientLight
+        intensity={
+          isSunlightOn ? sunlight.ambientIntensity : AMBIENT_OFF_INTENSITY
+        }
+        color={isSunlightOn ? sunlight.ambientColor : "#fffaf8"}
       />
+      {isSunlightOn && <RealTimeSunlightLights sunlight={sunlight} />}
 
-      <Environment preset="city" />
+      <Environment preset="apartment" />
 
-      <Background>
+      <Background windowSkyColor={isSunlightOn ? sunlight.windowSkyColor : "#fffef5"}>
         <ClickGround onClickGround={setTarget} />
         {target && <ClickMarker position={target} />}
 
         <Character
+          mood={mood}
+          canAutoMove={canAutoMove}
+          feedActionKey={feedActionKey}
           target={target}
           onTargetReached={() => setTarget(null)}
           onGroupRef={handleCharacterGroupRef}

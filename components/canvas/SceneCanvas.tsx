@@ -9,9 +9,26 @@ import {
   Preload,
 } from "@react-three/drei";
 import { CANVAS_DPR } from "@/lib/three/config";
+import { INDOOR_BG_COLOR } from "@/lib/three/environment-config";
 import { Experience } from "./Experience";
 
-export default function SceneCanvas() {
+type SceneCanvasProps = {
+  /** 현재 기분 수치 (0~100) */
+  mood: number;
+  /** 랜덤 자동 이동 가능 여부 */
+  canAutoMove: boolean;
+  /** 천장 햇빛 조명 켜짐 여부 */
+  isSunlightOn: boolean;
+  /** 밥주기 성공 시 증가해 먹기 모션을 트리거합니다. */
+  feedActionKey?: number;
+};
+
+export default function SceneCanvas({
+  mood,
+  canAutoMove,
+  isSunlightOn,
+  feedActionKey = 0,
+}: SceneCanvasProps) {
   return (
     <>
       <Canvas
@@ -23,19 +40,24 @@ export default function SceneCanvas() {
           powerPreference: "high-performance",
           alpha: false,
         }}
-        style={{ width: "100%", height: "100%", background: "#ffffff" }}
+        style={{ width: "100%", height: "100%", background: INDOOR_BG_COLOR }}
       >
-        <color attach="background" args={["#ffffff"]} />
+        <color attach="background" args={[INDOOR_BG_COLOR]} />
         <AdaptiveDpr pixelated />
         <AdaptiveEvents />
         <Suspense fallback={null}>
-          <Experience />
+          <Experience
+            mood={mood}
+            canAutoMove={canAutoMove}
+            isSunlightOn={isSunlightOn}
+            feedActionKey={feedActionKey}
+          />
           <Preload all />
         </Suspense>
       </Canvas>
       <Loader
         containerStyles={{
-          background: "rgba(255, 255, 255, 0.85)",
+          background: "rgba(235, 228, 217, 0.85)",
         }}
         innerStyles={{
           width: "160px",

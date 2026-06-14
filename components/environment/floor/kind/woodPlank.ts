@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo } from "react";
 import { CanvasTexture, RepeatWrapping } from "three";
-import { ROOM_HALF_SIZE } from "@/lib/three/environment-config";
+import { ROOM_SIZE } from "@/lib/three/environment-config";
 import type { FloorMaterialConfig } from "./types";
 
-/** roomSize=ROOM_HALF_SIZE*4 일 때의 기준 텍스처 반복 횟수 */
+/** roomSize=ROOM_SIZE 일 때의 기준 텍스처 반복 횟수 */
 const BASE_TEXTURE_REPEAT = 3;
 /** 바닥 메시 기준 크기 (Floor.tsx의 roomSize 계산과 동일) */
-const BASE_ROOM_SIZE = ROOM_HALF_SIZE * 4;
+const BASE_ROOM_SIZE = ROOM_SIZE;
 
 /** seed 기반으로 0~1 난수를 반환하는 결정적 노이즈 함수 */
 function seededNoise(seed: number) {
@@ -23,10 +23,7 @@ function getTextureRepeat(roomSize: number) {
 
 /** 나무 판자 바닥에 필요한 머티리얼 속성을 생성합니다. */
 export function useWoodPlankMaterial(roomSize: number): FloorMaterialConfig {
-  const textureRepeat = useMemo(
-    () => getTextureRepeat(roomSize),
-    [roomSize],
-  );
+  const textureRepeat = useMemo(() => getTextureRepeat(roomSize), [roomSize]);
   // 나무 판자 색상/결/이음새를 그린 베이스 텍스처입니다.
   const woodColorMap = useMemo(() => {
     const size = 1024;

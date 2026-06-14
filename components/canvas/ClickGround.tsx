@@ -1,6 +1,7 @@
 "use client";
 
 import { GROUND_Y } from "@/lib/three/config";
+import { ROOM_SIZE } from "@/lib/three/environment-config";
 import { isPointInsideWall } from "@/lib/three/wall-collision";
 import type { ThreeEvent } from "@react-three/fiber";
 
@@ -22,7 +23,7 @@ export function ClickGround({ onClickGround }: ClickGroundProps) {
       position={[0, GROUND_Y + 0.001, 0]}
       onClick={handleClick}
     >
-      <planeGeometry args={[20, 20]} />
+      <planeGeometry args={[ROOM_SIZE, ROOM_SIZE]} />
       <meshBasicMaterial transparent opacity={0} depthWrite={false} />
     </mesh>
   );

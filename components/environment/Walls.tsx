@@ -13,7 +13,7 @@ function Wall({ position, size }: WallProps) {
   return (
     <mesh position={position} receiveShadow castShadow>
       <boxGeometry args={size} />
-      <meshStandardMaterial color={ROOM_SURFACE_COLOR} />
+      <meshStandardMaterial color={ROOM_SURFACE_COLOR} roughness={0.88} />
     </mesh>
   );
 }

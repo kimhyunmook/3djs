@@ -2,7 +2,7 @@
 
 import { GROUND_Y } from "@/lib/three/config";
 import {
-  ROOM_HALF_SIZE,
+  ROOM_SIZE,
   ROOM_SURFACE_COLOR,
 } from "@/lib/three/environment-config";
 import type { FloorKind, FloorMaterialConfig } from "./kind";
@@ -15,7 +15,7 @@ type FloorProps = {
 
 /** 클릭 이동용 바닥과 동일한 높이의 보이는 바닥 메시 및 격자 시트 */
 export function Floor({ kind = "basic" }: FloorProps) {
-  const roomSize = ROOM_HALF_SIZE * 4;
+  const roomSize = ROOM_SIZE;
   const woodPlankMaterial = useWoodPlankMaterial(roomSize);
   // basic은 Floor 루트에서 관리하는 기본 머티리얼입니다.
   const baseMaterial: FloorMaterialConfig = {
@@ -39,14 +39,6 @@ export function Floor({ kind = "basic" }: FloorProps) {
           metalness={kindMaterial?.metalness ?? baseMaterial.metalness}
         />
       </mesh>
-
-      {/* 2. 바닥 격자 시트 (Grid) */}
-      <gridHelper
-        // args: [전체 크기, 격자 칸 수, 중심선 색상, 일반 격자선 색상]
-        args={[roomSize, 50, "#bbbbbb", "#dddddd"]}
-        // 메쉬와 완벽히 겹치면 화면이 깨지는 현상(Z-fighting)이 있으므로 아주 미세하게(0.001) 올려줍니다.
-        position={[0, GROUND_Y + 0.001, 0]}
-      />
     </group>
   );
 }

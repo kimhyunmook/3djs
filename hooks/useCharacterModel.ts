@@ -3,19 +3,13 @@
 import { MODEL_PATH } from "@/lib/three/config";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
-import type { AnimationClip, Object3D } from "three";
 import { SkeletonUtils } from "three-stdlib";
+import type {
+  UseCharacterModelOptions,
+  UseCharacterModelReturn,
+} from "@/hooks/types/type";
 
 useGLTF.preload(MODEL_PATH);
-
-type UseCharacterModelOptions = {
-  modelPath?: string;
-};
-
-type UseCharacterModelReturn = {
-  clone: Object3D;
-  animations: AnimationClip[];
-};
 
 export default function useCharacterModel({
   modelPath = MODEL_PATH,

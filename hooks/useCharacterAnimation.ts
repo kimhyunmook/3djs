@@ -1,19 +1,12 @@
 "use client";
 
 import { useAnimations } from "@react-three/drei";
-import { useCallback, useEffect, useRef, type RefObject } from "react";
-import type { AnimationAction, AnimationClip, Group } from "three";
-
-type UseCharacterAnimationOptions = {
-  groupRef: RefObject<Group | null>;
-  animations: AnimationClip[];
-  initialAnimation: string;
-  fadeDuration?: number;
-};
-
-type UseCharacterAnimationReturn = {
-  playAnimation: (name: string) => void;
-};
+import { useCallback, useEffect, useRef } from "react";
+import type { AnimationAction } from "three";
+import type {
+  UseCharacterAnimationOptions,
+  UseCharacterAnimationReturn,
+} from "@/hooks/types/type";
 
 export default function useCharacterAnimation({
   groupRef,

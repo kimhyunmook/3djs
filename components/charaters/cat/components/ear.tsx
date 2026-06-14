@@ -11,7 +11,7 @@ function CatEar({ position, rotation }: CatEarProps) {
       <OutlineMesh scale={1.3} color={CAT_COLORS.outline}>
         <coneGeometry args={[0.16, 0.28, 4]} />
       </OutlineMesh>
-      <mesh position={[0, 0.02, 0]}>
+      <mesh position={[0, 0.02, 0]} castShadow={false} receiveShadow={false}>
         <coneGeometry args={[0.14, 0.26, 4]} />
         <meshToonMaterial color={CAT_COLORS.body} />
       </mesh>
